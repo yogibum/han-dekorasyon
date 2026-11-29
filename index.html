@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#161618">
+    <meta name="apple-mobile-web-app-title" content="Han Dekorasyon">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icon-180.png">
+    <title>Han Dekorasyon - İşletme & Müşteri Yönetim Paneli</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="bg-[#0F0F11] flex justify-center min-h-screen">
+
+    <!-- Mobil Uygulama Ana Çerçevesi (Masaüstünde ortalanmış telefon görünümü, mobilde tam ekran) -->
+    <div id="app-container" class="w-full max-w-md bg-[#161618] min-h-screen flex flex-col relative shadow-2xl overflow-x-hidden pb-20">
+
+        <!-- ÜST BANNER & LOGO ALANI -->
+        <header class="hero-bg pt-5 pb-7 px-4 relative border-b border-white/5">
+            <div class="flex justify-between items-start">
+                <!-- Sol: Han Dekorasyon Özel SVG Logo -->
+                <div class="flex items-center space-x-2.5 cursor-pointer" onclick="switchTab('home')">
+                    <!-- Çatı ve Pencere İkonu -->
+                    <svg class="w-14 h-12 shrink-0 drop-shadow-md" viewBox="0 0 100 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="roofGold" x1="0" y1="0" x2="100" y2="85" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#F7DC88"/>
+                                <stop offset="50%" stop-color="#D4AF37"/>
+                                <stop offset="100%" stop-color="#9A7214"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Çatı Çizgileri -->
+                        <path d="M8 52L48 16L88 46L84 51L48 24L12 56L8 52Z" fill="url(#roofGold)"/>
+                        <path d="M24 37L48 16L68 31L63 34L48 22L28 40L24 37Z" fill="#FBE59E"/>
+                        <!-- 4 Kare Pencere -->
+                        <rect x="38" y="38" width="8" height="8" stroke="url(#roofGold)" stroke-width="2.2"/>
+                        <rect x="50" y="38" width="8" height="8" stroke="url(#roofGold)" stroke-width="2.2"/>
+                        <rect x="38" y="50" width="8" height="8" stroke="url(#roofGold)" stroke-width="2.2"/>
+                        <rect x="50" y="50" width="8" height="8" stroke="url(#roofGold)" stroke-width="2.2"/>
+                    </svg>
+                    <div>
+                        <h1 id="header-company-name" class="text-white font-extrabold text-2xl leading-none tracking-tight">HAN</h1>
+                        <p id="header-company-sub" class="gold-text font-extrabold text-base tracking-wide leading-tight">DEKORASYON</p>
+                    </div>
+                </div>
+
+                <!-- Sağ: Bildirim Zili & Tarih Rozeti -->
+                <div class="flex flex-col items-end space-y-2">
+                    <button onclick="openNotificationsModal()" class="relative p-2 rounded-full bg-white/10 backdrop-blur-md text-white active:scale-90 transition">
+                        <i data-lucide="bell" class="w-5 h-5"></i>
+                        <span id="notif-badge" class="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow">3</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Slogan ve Tarih Satırı -->
+            <div class="mt-2 flex items-center justify-between gap-2">
+                <p id="header-slogan" class="text-gray-200 text-xs italic font-medium drop-shadow" style="font-family: 'Playfair Display', serif;">
+                    “Hayallerinizdeki yaşam alanları...”
+                </p>
+                <div class="bg-[#232326]/90 backdrop-blur-md border border-white/10 rounded-xl px-2.5 py-1.5 flex items-center space-x-2 shrink-0 shadow-lg">
+                    <div class="bg-[#D4AF37]/20 p-1 rounded-lg text-[#E5C158]">
+                        <i data-lucide="calendar" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-right leading-tight">
+                        <div id="current-date-text" class="text-white text-[11px] font-bold">27 Kasım 2026</div>
+                        <div id="current-day-text" class="text-gray-400 text-[10px]">Cuma</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== ANA SAYFA SEKMESİ ==================== -->
+        <main id="view-home" class="px-3 -mt-3 space-y-3.5 flex-1">
+            
+            <!-- Krem/Bej Ana İstatistik Konteyneri -->
+            <section class="bg-[#F6EFE4] rounded-3xl p-3.5 shadow-xl border border-white/40">
+                <!-- Karşılama Satırı -->
+                <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E5DAC8]">
+                    <div class="flex items-center space-x-2.5">
+                        <span class="text-2xl animate-bounce">👋</span>
+                        <div>
+                            <h2 id="welcome-user-text" class="text-gray-900 font-extrabold text-sm sm:text-base leading-tight">Merhaba!</h2>
+                            <p class="text-gray-600 text-[11px] leading-tight mt-0.5">İşletme yönetim panelinize hoş geldiniz.</p>
+                        </div>
+                    </div>
+                    <button onclick="openDailySummary()" class="gold-gradient text-white text-xs font-bold px-3 py-2 rounded-full shadow-md flex items-center space-x-1 shrink-0 active:scale-95 transition">
+                        <span>Bugünün Özeti</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- 2x2 Özet İstatistik Kartları -->
+                <div class="grid grid-cols-2 gap-2.5 mt-3">
+                    <!-- 1. Toplam Tahsilat -->
+                    <div onclick="switchMenuSection('finance')" class="card-green rounded-2xl p-3 relative overflow-hidden shadow-sm cursor-pointer active:scale-95 transition">
+                        <div class="flex items-start space-x-2.5">
+                            <div class="w-9 h-9 rounded-full bg-[#00A843] text-white flex items-center justify-center shrink-0 shadow">
+                                <i data-lucide="coins" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-gray-800 text-[11px] font-bold truncate">Toplam Tahsilat</p>
+                                <p id="stat-income" class="text-gray-950 font-extrabold text-base sm:text-lg tracking-tight mt-0.5">₺85.750</p>
+                                <div class="flex items-center text-[#008A37] text-[10px] font-bold mt-0.5">
+                                    <span>↑ %12</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Dekoratif Mini Grafik SVG -->
+                        <svg class="absolute bottom-1 right-1 w-16 h-8 opacity-40 pointer-events-none" viewBox="0 0 80 40" fill="none">
+                            <path d="M2 35 L20 26 L38 28 L55 15 L78 5 L78 40 L2 40 Z" fill="#00A843" fill-opacity="0.3"/>
+                            <path d="M2 35 L20 26 L38 28 L55 15 L78 5" stroke="#008A37" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- 2. Toplam Gider -->
+                    <div onclick="switchMenuSection('finance')" class="card-red rounded-2xl p-3 relative overflow-hidden shadow-sm cursor-pointer active:scale-95 transition">
+                        <div class="flex items-start space-x-2.5">
+                            <div class="w-9 h-9 rounded-full bg-[#E5252A] text-white flex items-center justify-center shrink-0 shadow">
+                                <i data-lucide="wallet" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-gray-800 text-[11px] font-bold truncate">Toplam Gider</p>
+                                <p id="stat-expense" class="text-gray-950 font-extrabold text-base sm:text-lg tracking-tight mt-0.5">₺32.400</p>
+                                <div class="flex items-center text-[#C81E23] text-[10px] font-bold mt-0.5">
+                                    <span>↑ %8</span>
+                                </div>
+                            </div>
+                        </div>
+                        <svg class="absolute bottom-1 right-1 w-16 h-8 opacity-40 pointer-events-none" viewBox="0 0 80 40" fill="none">
+                            <path d="M2 36 L22 25 L42 29 L60 18 L78 6 L78 40 L2 40 Z" fill="#E5252A" fill-opacity="0.3"/>
+                            <path d="M2 36 L22 25 L42 29 L60 18 L78 6" stroke="#C81E23" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- 3. Devam Eden İşler -->
+                    <div onclick="switchTab('jobs')" class="card-blue rounded-2xl p-3 relative overflow-hidden shadow-sm cursor-pointer active:scale-95 transition">
+                        <div class="flex items-start space-x-2.5">
+                            <div class="w-9 h-9 rounded-full bg-[#1877F2] text-white flex items-center justify-center shrink-0 shadow">
+                                <i data-lucide="briefcase" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-gray-800 text-[11px] font-bold truncate">Devam Eden İşler</p>
+                                <div class="flex items-center space-x-1 mt-0.5">
+                                    <p id="stat-active-jobs" class="text-gray-950 font-extrabold text-xl leading-none">5</p>
+                                    <i data-lucide="chevron-right" class="w-4 h-4 text-[#1877F2]"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <i data-lucide="hard-hat" class="w-11 h-11 text-[#1877F2]/20 absolute -bottom-1 right-2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- 4. Kalan Bakiye -->
+                    <div onclick="switchTab('reports')" class="card-purple rounded-2xl p-3 relative overflow-hidden shadow-sm cursor-pointer active:scale-95 transition">
+                        <div class="flex items-start space-x-2.5">
+                            <div class="w-9 h-9 rounded-full bg-[#6D28D9] text-white flex items-center justify-center shrink-0 shadow">
+                                <i data-lucide="trending-up" class="w-5 h-5"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-gray-800 text-[11px] font-bold truncate">Kalan Bakiye</p>
+                                <p id="stat-balance" class="text-gray-950 font-extrabold text-base sm:text-lg tracking-tight mt-0.5">₺53.350</p>
+                            </div>
+                        </div>
+                        <svg class="absolute bottom-1 right-1 w-16 h-8 opacity-40 pointer-events-none" viewBox="0 0 80 40" fill="none">
+                            <path d="M2 36 L24 28 L44 22 L62 16 L78 4 L78 40 L2 40 Z" fill="#6D28D9" fill-opacity="0.3"/>
+                            <path d="M2 36 L24 28 L44 22 L62 16 L78 4" stroke="#6D28D9" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- İŞLEM MENÜSÜ (4x2 KART BUTONLAR) -->
+            <section class="bg-[#1D1D20] rounded-3xl p-3.5 border border-white/5 shadow-lg">
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <div class="flex items-center space-x-2">
+                        <div class="grid grid-cols-2 gap-0.5 w-4 h-4">
+                            <span class="bg-[#D4AF37] rounded-[2px]"></span>
+                            <span class="bg-[#D4AF37] rounded-[2px]"></span>
+                            <span class="bg-[#D4AF37] rounded-[2px]"></span>
+                            <span class="bg-[#D4AF37] rounded-[2px]"></span>
+                        </div>
+                        <h3 class="text-white font-bold text-sm">İşlem Menüsü</h3>
+                    </div>
+                    <button onclick="openNewCustomerModal()" class="text-[#E5C158] text-xs font-semibold flex items-center space-x-1 active:opacity-75">
+                        <span>+ Hızlı Müşteri Ekle</span>
+                        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- 4x2 Grid Butonlar -->
+                <div class="grid grid-cols-4 gap-2">
+                    <!-- 1. Müşteriler -->
+                    <button onclick="switchMenuSection('customers')" class="menu-tile rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center shadow">
+                        <div class="w-9 h-9 rounded-xl bg-blue-100 text-[#0A3D91] flex items-center justify-center mb-1.5">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-gray-900 font-bold text-[11px] leading-tight">Müşteriler</span>
+                    </button>
+
+                    <!-- 2. İş Takibi -->
+                    <button onclick="switchTab('jobs')" class="menu-tile rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center shadow">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-100 text-[#1E40AF] flex items-center justify-center mb-1.5">
+                            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-gray-900 font-bold text-[11px] leading-tight">İş Takibi</span>
+                    </button>
+
+                    <!-- 3. Kasa & Hesaplar -->
+                    <button onclick="switchMenuSection('finance')" class="menu-tile rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center shadow">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-[#78350F] flex items-center justify-center mb-1.5">
+                            <i data-lucide="wallet-cards" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-gray-900 font-bold text-[11px] leading-tight">Kasa &<br>Hesaplar</span>
+                    </button>
+
+                    <!-- 4. Personel -->
+                    <button onclick="switchMenuSection('staff')" class="menu-tile rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center shadow">
+                        <div class="w-9 h-9 rounded-xl bg-yellow-100 text-[#B45309] flex items-center justify-center mb-1.5">
+                            <i data-lucide="hard-hat" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-gray-900 font-bold text-[11px] leading-tight">Personel</span>
+                    </button>
+
+                    <!-- 5. Malzemeler -->
+                    <button onclick="switchMenuSection('materials')" class="menu-tile rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center shadow">
+                        <div class="w-9 h-9 rounded-xl bg-orange-100 text-[#C2410C] flex items-center justify-center mb-1.5">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-gray-900 font-bold text-[11px] leading-tight">Malzemeler</span>
+                    </button>
+
+                    <!-- 6. Fotoğraflar -->
+                    <button onclick="switchMenuSection('photos')" class="menu-tile rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center shadow">
+                        <div class="w-9 h-9 rounded-xl bg-sky-100 text-[#0369A1] flex items-center justify-center mb-1.5">
+                            <i data-lucide="image" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-gray-900 font-bold text-[11px] leading-tight">Fotoğraflar</span>
+                    </button>
+
+                    <!-- 7. Gelir-Gider Raporu -->
+                    <button onclick="switchTab('reports')" class="menu-tile rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center shadow">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-[#047857] flex items-center justify-center mb-1.5">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-gray-900 font-bold text-[11px] leading-tight">Gelir-Gider<br>Raporu</span>
+                    </button>
+
+                    <!-- 8. Ayarlar -->
+                    <button onclick="switchTab('profile')" class="menu-tile rounded-2xl py-3 px-1 flex flex-col items-center justify-center text-center shadow">
+                        <div class="w-9 h-9 rounded-xl bg-gray-200 text-gray-800 flex items-center justify-center mb-1.5">
+                            <i data-lucide="settings" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-gray-900 font-bold text-[11px] leading-tight">Ayarlar</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- ALT FİRMA TANITIM & TELEFON KARTI -->
+            <section class="bg-[#F6EFE4] rounded-2xl p-3 flex items-center justify-between gap-2 shadow-md">
+                <div class="flex items-center space-x-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shrink-0 shadow-sm border border-[#E6D9C3]">
+                        <i data-lucide="trophy" class="w-5 h-5 text-[#C69320]"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h4 id="footer-company-title" class="text-gray-900 font-extrabold text-xs truncate">Han Dekorasyon</h4>
+                        <p class="text-gray-600 text-[10px] truncate">Kaliteli İşçilik, Modern Tasarım, Tam Memnuniyet</p>
+                    </div>
+                </div>
+                <a id="footer-phone-link" href="tel:0" class="gold-gradient text-white font-bold text-xs px-3 py-2.5 rounded-full flex items-center space-x-1.5 shrink-0 shadow active:scale-95 transition">
+                    <i data-lucide="phone" class="w-3.5 h-3.5 fill-current"></i>
+                    <span id="footer-phone-text"></span>
+                </a>
+            </section>
+        </main>
+
+        <!-- ==================== MÜŞTERİLER MODÜLÜ ==================== -->
+        <section id="view-customers" class="hidden px-3 pt-3 space-y-3 flex-1">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <button onclick="switchTab('home')" class="p-2 rounded-xl bg-white/10 text-white active:scale-90">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-white font-bold text-base">Müşteri Kayıtları</h2>
+                        <p id="customer-count-label" class="text-gray-400 text-xs">Toplam 4 kayıtlı müşteri</p>
+                    </div>
+                </div>
+                <button onclick="openNewCustomerModal()" class="gold-gradient text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-lg flex items-center space-x-1.5 active:scale-95">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>Yeni Müşteri</span>
+                </button>
+            </div>
+
+            <!-- Arama ve Durum Filtresi -->
+            <div class="bg-[#1F1F23] p-2.5 rounded-2xl space-y-2 border border-white/5">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-3"></i>
+                    <input type="text" id="customer-search" oninput="renderCustomers()" placeholder="Müşteri adı, ilçe veya iş türü ara..." 
+                           class="w-full bg-[#141416] text-white text-xs rounded-xl pl-9 pr-3 py-2.5 border border-white/10 focus:outline-none focus:border-[#D4AF37]">
+                </div>
+                <div class="flex space-x-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button onclick="setCustomerFilter('ALL')" id="filter-ALL" class="filter-chip bg-[#D4AF37] text-black font-bold text-[11px] px-3 py-1.5 rounded-lg shrink-0">Tümü</button>
+                    <button onclick="setCustomerFilter('Devam Ediyor')" id="filter-Devam Ediyor" class="filter-chip bg-white/10 text-gray-300 font-medium text-[11px] px-3 py-1.5 rounded-lg shrink-0">Devam Eden</button>
+                    <button onclick="setCustomerFilter('Keşif Bekliyor')" id="filter-Keşif Bekliyor" class="filter-chip bg-white/10 text-gray-300 font-medium text-[11px] px-3 py-1.5 rounded-lg shrink-0">Keşif Bekliyor</button>
+                    <button onclick="setCustomerFilter('Tamamlandı')" id="filter-Tamamlandı" class="filter-chip bg-white/10 text-gray-300 font-medium text-[11px] px-3 py-1.5 rounded-lg shrink-0">Tamamlandı</button>
+                </div>
+            </div>
+
+            <!-- Müşteri Kartları Listesi -->
+            <div id="customers-list" class="space-y-2.5 pb-4"></div>
+        </section>
+
+        <!-- ==================== İŞLERİM (İŞ TAKİBİ) SEKMESİ ==================== -->
+        <section id="view-jobs" class="hidden px-3 pt-3 space-y-3 flex-1">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-white font-bold text-base">Şantiye & İş Takibi</h2>
+                    <p class="text-gray-400 text-xs">Aktif projelerin ilerleme durumları</p>
+                </div>
+                <button onclick="openNewCustomerModal()" class="gold-gradient text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-lg flex items-center space-x-1.5 active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Yeni İş Ekle</span>
+                </button>
+            </div>
+            <div id="jobs-list" class="space-y-2.5 pb-4"></div>
+        </section>
+
+        <!-- ==================== KASA & HESAPLAR MODÜLÜ ==================== -->
+        <section id="view-finance" class="hidden px-3 pt-3 space-y-3 flex-1">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <button onclick="switchTab('home')" class="p-2 rounded-xl bg-white/10 text-white active:scale-90">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-white font-bold text-base">Kasa & Hesap Hareketleri</h2>
+                        <p class="text-gray-400 text-xs">Tahsilat ve masraf kayıtları</p>
+                    </div>
+                </div>
+                <button onclick="openFinanceModal()" class="gold-gradient text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-lg flex items-center space-x-1.5 active:scale-95">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>İşlem Ekle</span>
+                </button>
+            </div>
+
+            <!-- Kasa Özet Şeridi -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-[#1F1F23] p-2.5 rounded-2xl border border-emerald-500/20 text-center">
+                    <p class="text-gray-400 text-[10px]">Tahsilat</p>
+                    <p id="fin-summary-in" class="text-emerald-400 font-extrabold text-xs sm:text-sm mt-0.5">₺0</p>
+                </div>
+                <div class="bg-[#1F1F23] p-2.5 rounded-2xl border border-red-500/20 text-center">
+                    <p class="text-gray-400 text-[10px]">Giderler</p>
+                    <p id="fin-summary-out" class="text-red-400 font-extrabold text-xs sm:text-sm mt-0.5">₺0</p>
+                </div>
+                <div class="bg-[#1F1F23] p-2.5 rounded-2xl border border-[#D4AF37]/30 text-center">
+                    <p class="text-gray-400 text-[10px]">Net Kasa</p>
+                    <p id="fin-summary-net" class="text-[#E5C158] font-extrabold text-xs sm:text-sm mt-0.5">₺0</p>
+                </div>
+            </div>
+
+            <div id="finance-list" class="space-y-2 pb-4"></div>
+        </section>
+
+        <!-- ==================== PERSONEL MODÜLÜ ==================== -->
+        <section id="view-staff" class="hidden px-3 pt-3 space-y-3 flex-1">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <button onclick="switchTab('home')" class="p-2 rounded-xl bg-white/10 text-white">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-white font-bold text-base">Usta & Personel Ekibi</h2>
+                        <p class="text-gray-400 text-xs">Ekip arkadaşları ve yevmiye takibi</p>
+                    </div>
+                </div>
+                <button onclick="openStaffModal()" class="gold-gradient text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Usta Ekle</span>
+                </button>
+            </div>
+            <div id="staff-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== MALZEMELER MODÜLÜ ==================== -->
+        <section id="view-materials" class="hidden px-3 pt-3 space-y-3 flex-1">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <button onclick="switchTab('home')" class="p-2 rounded-xl bg-white/10 text-white">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-white font-bold text-base">Malzeme & Stok Listesi</h2>
+                        <p class="text-gray-400 text-xs">Alçıpan, profil, LED ve boya stokları</p>
+                    </div>
+                </div>
+                <button onclick="openMaterialModal()" class="gold-gradient text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Malzeme Ekle</span>
+                </button>
+            </div>
+            <div id="materials-list" class="space-y-2"></div>
+        </section>
+
+        <!-- ==================== FOTOĞRAFLAR (GALERİ) MODÜLÜ ==================== -->
+        <section id="view-photos" class="hidden px-3 pt-3 space-y-3 flex-1">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <button onclick="switchTab('home')" class="p-2 rounded-xl bg-white/10 text-white">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-white font-bold text-base">Proje Fotoğrafları</h2>
+                        <p class="text-gray-400 text-xs">Tamamlanan işler ve öncesi/sonrası</p>
+                    </div>
+                </div>
+                <label class="gold-gradient text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1 cursor-pointer active:scale-95">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span>Fotoğraf Ekle</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                </label>
+            </div>
+            <div id="photos-grid" class="grid grid-cols-2 gap-2.5 pb-4"></div>
+        </section>
+
+        <!-- ==================== RAPORLAR SEKMESİ ==================== -->
+        <section id="view-reports" class="hidden px-3 pt-3 space-y-3 flex-1">
+            <div>
+                <h2 class="text-white font-bold text-base">Gelir-Gider & İş Analizi</h2>
+                <p class="text-gray-400 text-xs">İşletmenizin finansal performans özeti</p>
+            </div>
+
+            <div class="bg-[#F6EFE4] rounded-3xl p-4 space-y-4">
+                <div class="flex justify-between items-center border-b border-gray-300 pb-3">
+                    <div>
+                        <p class="text-gray-500 text-xs font-medium">Net Kâr / Bakiye</p>
+                        <p id="rep-net-profit" class="text-gray-900 font-extrabold text-2xl">₺53.350</p>
+                    </div>
+                    <div class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full">
+                        Kârlılık: <span id="rep-margin">%62</span>
+                    </div>
+                </div>
+
+                <!-- Gelir Gider Oran Çubuğu -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span class="text-emerald-700">Tahsilat: <span id="rep-in">₺85.750</span></span>
+                        <span class="text-red-700">Gider: <span id="rep-out">₺32.400</span></span>
+                    </div>
+                    <div class="w-full h-3.5 bg-red-200 rounded-full overflow-hidden flex">
+                        <div id="rep-bar-in" class="bg-emerald-500 h-full transition-all duration-500" style="width: 72%"></div>
+                    </div>
+                </div>
+
+                <!-- Müşterilerden Alacaklar -->
+                <div class="bg-white rounded-2xl p-3 flex items-center justify-between shadow-sm">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-gray-800 font-bold text-xs">Müşterilerden Kalan Alacak</p>
+                            <p class="text-gray-500 text-[10px]">Anlaşılan tutar - Alınan kapora</p>
+                        </div>
+                    </div>
+                    <p id="rep-receivables" class="text-amber-700 font-extrabold text-sm">₺0</p>
+                </div>
+            </div>
+
+            <!-- İş Türlerine Göre Dağılım -->
+            <div class="bg-[#1F1F23] rounded-3xl p-4 border border-white/5 space-y-2.5">
+                <h3 class="text-white font-bold text-xs">Hizmet Kategorisi Dağılımı</h3>
+                <div id="rep-categories" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- ==================== PROFİL & AYARLAR SEKMESİ ==================== -->
+        <section id="view-profile" class="hidden px-3 pt-3 space-y-3 flex-1">
+            <div>
+                <h2 class="text-white font-bold text-base">İşletme Profili & Ayarlar</h2>
+                <p class="text-gray-400 text-xs">Firma bilgilerinizi ve yedeklerinizi yönetin</p>
+            </div>
+
+            <div class="bg-[#1F1F23] rounded-3xl p-4 border border-white/5 space-y-3">
+                <div>
+                    <label class="text-gray-400 text-[11px] block mb-1">Firma Adı (Üst Başlık)</label>
+                    <input type="text" id="set-company-main" value="HAN" class="w-full bg-[#141416] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10">
+                </div>
+                <div>
+                    <label class="text-gray-400 text-[11px] block mb-1">Firma Alt Başlık</label>
+                    <input type="text" id="set-company-sub" value="DEKORASYON" class="w-full bg-[#141416] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10">
+                </div>
+                <div>
+                    <label class="text-gray-400 text-[11px] block mb-1">Yönetici Hitabı</label>
+                    <input type="text" id="set-owner-name" value="" class="w-full bg-[#141416] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10">
+                </div>
+                <div>
+                    <label class="text-gray-400 text-[11px] block mb-1">İşletme Telefon Numarası</label>
+                    <input type="tel" id="set-phone" value="" class="w-full bg-[#141416] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10">
+                </div>
+                <button onclick="saveSettings()" class="w-full gold-gradient text-white font-bold text-sm py-3 rounded-xl shadow-lg active:scale-95 transition">
+                    Bilgileri Kaydet
+                </button>
+            </div>
+
+            <!-- Veri Yedekleme ve Sıfırlama -->
+            <div class="bg-[#1F1F23] rounded-3xl p-4 border border-white/5 space-y-2.5">
+                <h3 class="text-white font-bold text-xs">Veri Yönetimi</h3>
+                <button onclick="exportDataJSON()" class="w-full bg-white/10 text-white text-xs font-semibold py-2.5 rounded-xl flex items-center justify-center space-x-2">
+                    <i data-lucide="download" class="w-4 h-4 text-[#D4AF37]"></i>
+                    <span>Tüm Verileri Yedekle (Panoya Kopyala)</span>
+                </button>
+                <button onclick="openResetConfirmModal()" class="w-full bg-red-500/15 text-red-400 text-xs font-semibold py-2.5 rounded-xl flex items-center justify-center space-x-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Kayıtları Sıfırla</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== SABİT ALT MOBİL NAVİGASYON BAR ==================== -->
+        <nav class="fixed bottom-0 w-full max-w-md bg-[#121214]/95 backdrop-blur-lg border-t border-white/10 px-2 py-1.5 flex justify-around items-center z-40">
+            <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center py-1 px-3 text-[#E5C158] relative">
+                <span class="nav-indicator absolute -top-1.5 w-8 h-0.5 bg-[#E5C158] rounded-full"></span>
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[11px] font-bold mt-0.5">Ana Sayfa</span>
+            </button>
+            <button onclick="switchTab('jobs')" id="nav-jobs" class="nav-btn flex flex-col items-center py-1 px-3 text-gray-400 relative">
+                <span class="nav-indicator hidden absolute -top-1.5 w-8 h-0.5 bg-[#E5C158] rounded-full"></span>
+                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                <span class="text-[11px] font-medium mt-0.5">İşlerim</span>
+            </button>
+            <button onclick="switchTab('reports')" id="nav-reports" class="nav-btn flex flex-col items-center py-1 px-3 text-gray-400 relative">
+                <span class="nav-indicator hidden absolute -top-1.5 w-8 h-0.5 bg-[#E5C158] rounded-full"></span>
+                <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                <span class="text-[11px] font-medium mt-0.5">Raporlar</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center py-1 px-3 text-gray-400 relative">
+                <span class="nav-indicator hidden absolute -top-1.5 w-8 h-0.5 bg-[#E5C158] rounded-full"></span>
+                <i data-lucide="user" class="w-5 h-5"></i>
+                <span class="text-[11px] font-medium mt-0.5">Profil</span>
+            </button>
+        </nav>
+
+        <!-- ==================== MODALLAR ==================== -->
+        
+        <!-- 1. YENİ / DÜZENLE MÜŞTERİ KAYIT MODALI -->
+        <div id="modal-customer" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center">
+            <div class="bg-[#1C1C1F] w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 border-t border-white/10 max-h-[90vh] overflow-y-auto animate-slide-up">
+                <div class="flex justify-between items-center pb-3 border-b border-white/10">
+                    <h3 id="modal-customer-title" class="text-white font-bold text-base">Yeni Müşteri & İş Kaydı</h3>
+                    <button onclick="closeModal('modal-customer')" class="p-1.5 rounded-full bg-white/10 text-gray-300">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form id="form-customer" onsubmit="saveCustomer(event)" class="space-y-3 mt-3">
+                    <input type="hidden" id="cust-id">
+                    
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="text-gray-400 text-[11px] block mb-1">Müşteri Adı Soyadı *</label>
+                            <input type="text" id="cust-name" required placeholder="Örn: Ahmet Yılmaz" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
+                        </div>
+                        <div>
+                            <label class="text-gray-400 text-[11px] block mb-1">Telefon Numarası *</label>
+                            <input type="tel" id="cust-phone" required placeholder="0532 000 0000" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-gray-400 text-[11px] block mb-1">Adres / İlçe</label>
+                        <input type="text" id="cust-address" placeholder="Örn: Nilüfer / İhsaniye Mah." class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="text-gray-400 text-[11px] block mb-1">Yapılacak İş Türü</label>
+                            <select id="cust-job-type" class="w-full bg-[#121214] text-white text-xs rounded-xl px-2.5 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
+                                <option value="Alçıpan Asma Tavan">Alçıpan Asma Tavan</option>
+                                <option value="Gergi Tavan & LED">Gergi Tavan & LED</option>
+                                <option value="TV Ünitesi & Lambiri">TV Ünitesi & Lambiri</option>
+                                <option value="Komple Ev Tadilatı">Komple Ev Tadilatı</option>
+                                <option value="Boya & Alçı Sıva">Boya & Alçı Sıva</option>
+                                <option value="Bölme Duvar">Bölme Duvar</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-gray-400 text-[11px] block mb-1">İş Durumu</label>
+                            <select id="cust-status" class="w-full bg-[#121214] text-white text-xs rounded-xl px-2.5 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
+                                <option value="Devam Ediyor">Devam Ediyor</option>
+                                <option value="Keşif Bekliyor">Keşif Bekliyor</option>
+                                <option value="Tamamlandı">Tamamlandı</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 bg-[#141416] p-2.5 rounded-2xl border border-white/5">
+                        <div>
+                            <label class="text-gray-400 text-[11px] block mb-1">Anlaşılan Tutar (₺)</label>
+                            <input type="number" id="cust-total" oninput="calcRemainingPreview()" required min="0" value="0" class="w-full bg-[#1E1E22] text-white font-bold text-sm rounded-xl px-3 py-2 border border-white/10 outline-none">
+                        </div>
+                        <div>
+                            <label for="cust-paid" class="text-emerald-400 text-[11px] block mb-1">Yeni Tahsilat (₺)</label>
+                            <input type="number" id="cust-paid" oninput="calcRemainingPreview()" min="0" step="0.01" value="0" class="w-full bg-[#1E1E22] text-emerald-400 font-bold text-sm rounded-xl px-3 py-2 border border-white/10 outline-none">
+                            <p id="cust-paid-history" class="text-gray-400 text-xs mt-1"></p>
+                        </div>
+                        <div class="col-span-2 flex justify-between items-center pt-1 border-t border-white/5">
+                            <span class="text-gray-400 text-xs">Müşteriden Kalan Bakiye:</span>
+                            <span id="cust-remaining-preview" class="text-[#E5C158] font-extrabold text-sm">₺0</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-gray-400 text-[11px] block mb-1">Ölçü & Uygulama Notları</label>
+                        <textarea id="cust-notes" rows="2" placeholder="Örn: Salon 38 m², gün ışığı gizli LED döşenecek..." class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2 border border-white/10 focus:border-[#D4AF37] outline-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full gold-gradient text-white font-bold text-sm py-3 rounded-xl shadow-lg active:scale-95 transition">
+                        Müşteri Kaydını Kaydet
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. GELİR / GİDER EKLEME MODALI -->
+        <div id="modal-finance" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center">
+            <div class="bg-[#1C1C1F] w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 border-t border-white/10 animate-slide-up">
+                <div class="flex justify-between items-center pb-3 border-b border-white/10">
+                    <h3 class="text-white font-bold text-base">Kasa İşlemi Ekle</h3>
+                    <button onclick="closeModal('modal-finance')" class="p-1.5 rounded-full bg-white/10 text-gray-300">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <form onsubmit="saveFinanceRecord(event)" class="space-y-3 mt-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="fin-type" value="income" checked class="peer hidden">
+                            <div class="peer-checked:bg-emerald-600 peer-checked:text-white bg-white/5 text-gray-400 text-center py-2.5 rounded-xl text-xs font-bold transition">
+                                + Tahsilat (Gelir)
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="fin-type" value="expense" class="peer hidden">
+                            <div class="peer-checked:bg-red-600 peer-checked:text-white bg-white/5 text-gray-400 text-center py-2.5 rounded-xl text-xs font-bold transition">
+                                - Masraf (Gider)
+                            </div>
+                        </label>
+                    </div>
+                    <div>
+                        <label class="text-gray-400 text-[11px] block mb-1">Açıklama *</label>
+                        <input type="text" id="fin-title" required placeholder="Örn: Alçıpan ve Profil Malzeme Alımı" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10">
+                    </div>
+                    <div>
+                        <label class="text-gray-400 text-[11px] block mb-1">Tutar (₺) *</label>
+                        <input type="number" id="fin-amount" required min="1" placeholder="Örn: 4500" class="w-full bg-[#121214] text-white font-bold text-sm rounded-xl px-3 py-2.5 border border-white/10">
+                    </div>
+                    <button type="submit" class="w-full gold-gradient text-white font-bold text-sm py-3 rounded-xl shadow-lg">
+                        Kasaya İşle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 3. PERSONEL EKLEME MODALI -->
+        <div id="modal-staff" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center">
+            <div class="bg-[#1C1C1F] w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 border-t border-white/10 animate-slide-up">
+                <div class="flex justify-between items-center pb-3 border-b border-white/10">
+                    <h3 class="text-white font-bold text-base">Yeni Usta / Personel Ekle</h3>
+                    <button onclick="closeModal('modal-staff')" class="p-1.5 rounded-full bg-white/10 text-gray-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveStaffRecord(event)" class="space-y-3 mt-3">
+                    <input type="text" id="staff-name" required placeholder="Usta Adı Soyadı" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10">
+                    <input type="text" id="staff-role" required placeholder="Uzmanlık (Örn: Alçıpan & Asma Tavan Ustası)" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10">
+                    <input type="tel" id="staff-phone" required placeholder="Telefon Numarası" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10">
+                    <button type="submit" class="w-full gold-gradient text-white font-bold text-sm py-3 rounded-xl">Ekibe Kaydet</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 4. MALZEME EKLEME MODALI -->
+        <div id="modal-material" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center">
+            <div class="bg-[#1C1C1F] w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 border-t border-white/10 animate-slide-up">
+                <div class="flex justify-between items-center pb-3 border-b border-white/10">
+                    <h3 class="text-white font-bold text-base">Malzeme / Stok Ekle</h3>
+                    <button onclick="closeModal('modal-material')" class="p-1.5 rounded-full bg-white/10 text-gray-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <form onsubmit="saveMaterialRecord(event)" class="space-y-3 mt-3">
+                    <input type="text" id="mat-name" required placeholder="Malzeme Adı (Örn: Beyaz Alçıpan Plaka)" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" id="mat-qty" required min="1" placeholder="Miktar (Örn: 45)" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10">
+                        <input type="text" id="mat-unit" required placeholder="Birim (Adet / Metre / Kova)" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10">
+                    </div>
+                    <button type="submit" class="w-full gold-gradient text-white font-bold text-sm py-3 rounded-xl">Stoğa Ekle</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 5. BİLGİ / ÖZET / ONAY MODALI (alert/confirm yerine) -->
+        <div id="modal-info" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-[#1C1C1F] w-full max-w-sm rounded-3xl p-5 border border-white/10 space-y-3 shadow-2xl">
+                <div class="flex justify-between items-center">
+                    <h3 id="info-modal-title" class="text-white font-bold text-base">Bilgi</h3>
+                    <button onclick="closeModal('modal-info')" class="p-1 rounded-full bg-white/10 text-gray-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div id="info-modal-body" class="text-gray-300 text-xs leading-relaxed space-y-2"></div>
+                <div id="info-modal-actions" class="pt-2 flex space-x-2">
+                    <button onclick="closeModal('modal-info')" class="w-full gold-gradient text-white font-bold text-xs py-2.5 rounded-xl">Tamam</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BİLDİRİM TOAST MESAJI -->
+        <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-[#252529] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border border-[#D4AF37]/40 z-50 flex items-center space-x-2">
+            <span class="w-2 h-2 rounded-full bg-[#D4AF37]"></span>
+            <span id="toast-msg">İşlem başarılı!</span>
+        </div>
+    </div>
+
+    <script src="./app.js"></script>
+</body>
+</html>
