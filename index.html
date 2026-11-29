@@ -52,9 +52,9 @@
 
                 <!-- Sağ: Bildirim Zili & Tarih Rozeti -->
                 <div class="flex flex-col items-end space-y-2">
-                    <button onclick="openNotificationsModal()" class="relative p-2 rounded-full bg-white/10 backdrop-blur-md text-white active:scale-90 transition">
+                    <button id="notification-button" aria-label="Ödeme hatırlatmaları" onclick="openNotificationsModal()" class="relative p-2 rounded-full bg-white/10 backdrop-blur-md text-white active:scale-90 transition">
                         <i data-lucide="bell" class="w-5 h-5"></i>
-                        <span id="notif-badge" class="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow">3</span>
+                        <span id="notif-badge" aria-hidden="true" hidden class="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow"></span>
                     </button>
                 </div>
             </div>
@@ -301,7 +301,7 @@
             <div class="bg-[#1F1F23] p-2.5 rounded-2xl space-y-2 border border-white/5">
                 <div class="relative">
                     <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-3"></i>
-                    <input type="text" id="customer-search" oninput="renderCustomers()" placeholder="Müşteri adı, ilçe veya iş türü ara..." 
+                    <input type="text" id="customer-search" oninput="renderCustomers()" placeholder="Müşteri adı veya iş açıklaması ara..."
                            class="w-full bg-[#141416] text-white text-xs rounded-xl pl-9 pr-3 py-2.5 border border-white/10 focus:outline-none focus:border-[#D4AF37]">
                 </div>
                 <div class="flex space-x-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -561,34 +561,24 @@
 
                 <form id="form-customer" onsubmit="saveCustomer(event)" class="space-y-3 mt-3">
                     <input type="hidden" id="cust-id">
-                    
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="text-gray-400 text-[11px] block mb-1">Müşteri Adı Soyadı *</label>
-                            <input type="text" id="cust-name" required placeholder="Örn: Ahmet Yılmaz" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
-                        </div>
-                        <div>
-                            <label class="text-gray-400 text-[11px] block mb-1">Telefon Numarası *</label>
-                            <input type="tel" id="cust-phone" required placeholder="0532 000 0000" class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
-                        </div>
-                    </div>
-
                     <div>
-                        <label class="text-gray-400 text-[11px] block mb-1">Adres / İlçe</label>
-                        <input type="text" id="cust-address" placeholder="Örn: Nilüfer / İhsaniye Mah." class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
+                        <label for="cust-kind" class="text-gray-400 text-[11px] block mb-1">Kayıt türü</label>
+                        <select id="cust-kind" onchange="updateCustomerKind()" class="w-full bg-[#121214] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10">
+                            <option value="customer">Müşteri</option>
+                            <option value="contractor">Müteahhit</option>
+                        </select>
+                        <p id="cust-kind-hint" class="text-gray-400 text-xs mt-1" hidden></p>
+                    </div>
+                    
+                    <div>
+                        <label for="cust-name" class="text-gray-400 text-[11px] block mb-1">Müşteri adı</label>
+                        <input type="text" id="cust-name" required maxlength="120" placeholder="Örn. Ahmet Yılmaz" class="w-full bg-[#121214] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10">
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="text-gray-400 text-[11px] block mb-1">Yapılacak İş Türü</label>
-                            <select id="cust-job-type" class="w-full bg-[#121214] text-white text-xs rounded-xl px-2.5 py-2.5 border border-white/10 focus:border-[#D4AF37] outline-none">
-                                <option value="Alçıpan Asma Tavan">Alçıpan Asma Tavan</option>
-                                <option value="Gergi Tavan & LED">Gergi Tavan & LED</option>
-                                <option value="TV Ünitesi & Lambiri">TV Ünitesi & Lambiri</option>
-                                <option value="Komple Ev Tadilatı">Komple Ev Tadilatı</option>
-                                <option value="Boya & Alçı Sıva">Boya & Alçı Sıva</option>
-                                <option value="Bölme Duvar">Bölme Duvar</option>
-                            </select>
+                            <label for="cust-job-type" class="text-gray-400 text-[11px] block mb-1">Yapılan iş</label>
+                            <input type="text" id="cust-job-type" required maxlength="160" placeholder="Alçıpan, kartonpiyer, boya…" class="w-full bg-[#121214] text-white text-sm rounded-xl px-3 py-2.5 border border-white/10">
                         </div>
                         <div>
                             <label class="text-gray-400 text-[11px] block mb-1">İş Durumu</label>
@@ -600,12 +590,37 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2.5 bg-[#141416] p-2.5 rounded-2xl border border-white/5">
-                        <div>
-                            <label class="text-gray-400 text-[11px] block mb-1">Anlaşılan Tutar (₺)</label>
-                            <input type="number" id="cust-total" oninput="calcRemainingPreview()" required min="0" value="0" class="w-full bg-[#1E1E22] text-white font-bold text-sm rounded-xl px-3 py-2 border border-white/10 outline-none">
+                    <fieldset id="cust-measurement" class="project-fields" oninput="calcRemainingPreview()">
+                        <label>Anlaşılan m²<input id="cust-square-meters" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01"></label>
+                        <label>m² birim fiyatı (₺)<input id="cust-square-meter-price" type="number" inputmode="decimal" min="0" max="1000000" step="0.01"></label>
+                        <p id="cust-measurement-total" class="col-span-2 project-muted" aria-live="polite" hidden></p>
+                    </fieldset>
+
+                    <fieldset id="cust-areas" class="project-section text-white" hidden disabled oninput="calcRemainingPreview()">
+                        <div class="project-heading">
+                            <h3>Kat ve oda</h3>
+                            <button type="button" class="project-secondary" onclick="addCustomerDraftArea()">Oda ekle</button>
                         </div>
-                        <div>
+                        <div id="cust-area-list"></div>
+                        <p id="cust-area-total" class="project-muted mt-2" aria-live="polite"></p>
+                    </fieldset>
+                    <template id="cust-area-template">
+                        <div class="project-room" data-draft-area>
+                            <div class="project-fields">
+                                <label>Kat<input data-area-field="floor" required maxlength="60" placeholder="Zemin kat"></label>
+                                <label>Oda<input data-area-field="room" required maxlength="80" placeholder="Salon"></label>
+                                <label>Odanın m²’si<input data-area-field="planned" type="number" inputmode="decimal" required min="0.01" max="1000000" step="0.01"></label>
+                                <label>m² fiyatı (₺)<input data-area-field="rate" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01"></label>
+                            </div>
+                            <button type="button" class="project-secondary mt-2" onclick="this.closest('[data-draft-area]').remove(); calcRemainingPreview()">Odayı çıkar</button>
+                        </div>
+                    </template>
+                    <div class="grid grid-cols-2 gap-2.5 bg-[#141416] p-2.5 rounded-2xl border border-white/5">
+                        <div id="cust-total-field">
+                            <label id="cust-total-label" for="cust-total" class="text-gray-400 text-[11px] block mb-1">Anlaşılan tutar (₺)</label>
+                            <input type="number" id="cust-total" oninput="calcRemainingPreview()" required min="0" step="0.01" value="0" class="w-full bg-[#1E1E22] text-white font-bold text-sm rounded-xl px-3 py-2 border border-white/10 outline-none">
+                        </div>
+                        <div id="cust-paid-field">
                             <label for="cust-paid" class="text-emerald-400 text-[11px] block mb-1">Yeni Tahsilat (₺)</label>
                             <input type="number" id="cust-paid" oninput="calcRemainingPreview()" min="0" step="0.01" value="0" class="w-full bg-[#1E1E22] text-emerald-400 font-bold text-sm rounded-xl px-3 py-2 border border-white/10 outline-none">
                             <p id="cust-paid-history" class="text-gray-400 text-xs mt-1"></p>
@@ -621,6 +636,7 @@
                         <textarea id="cust-notes" rows="2" placeholder="Örn: Salon 38 m², gün ışığı gizli LED döşenecek..." class="w-full bg-[#121214] text-white text-xs rounded-xl px-3 py-2 border border-white/10 focus:border-[#D4AF37] outline-none"></textarea>
                     </div>
 
+                    <p id="cust-save-error" class="project-error" role="alert"></p>
                     <button type="submit" class="w-full gold-gradient text-white font-bold text-sm py-3 rounded-xl shadow-lg active:scale-95 transition">
                         Müşteri Kaydını Kaydet
                     </button>
@@ -716,6 +732,46 @@
         </div>
 
         <!-- BİLDİRİM TOAST MESAJI -->
+        <dialog id="customer-project" class="project-dialog" aria-labelledby="project-title">
+            <header class="project-header">
+                <div><h2 id="project-title">İş ve tahsilat</h2><p id="project-subtitle"></p></div>
+                <button type="button" class="project-secondary" onclick="this.closest('dialog').close()">Kapat</button>
+            </header>
+            <div id="project-summary"></div>
+            <section id="project-areas" class="project-section" aria-labelledby="project-areas-title" hidden>
+                <div class="project-heading"><h3 id="project-areas-title">Katlar ve odalar</h3>
+                    <button type="button" class="project-secondary" onclick="editProjectArea()">Oda ekle</button>
+                </div>
+                <form id="project-area-form" hidden onsubmit="saveProjectArea(event)">
+                    <div class="project-fields">
+                        <label>Kat<input name="floor" required maxlength="60" placeholder="Zemin kat"></label>
+                        <label>Oda<input name="room" required maxlength="80" placeholder="Salon"></label>
+                        <label>Odanın m²’si<input name="planned" type="number" inputmode="decimal" required min="0.01" max="1000000" step="0.01"></label>
+                        <label>m² fiyatı (₺)<input name="rate" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01"></label>
+                        <label id="project-done-field" hidden>Bitirilen m²<input name="done" type="number" inputmode="decimal" required min="0" max="1000000" step="0.01" value="0"></label>
+                    </div>
+                    <p id="project-area-error" class="project-error" role="alert"></p>
+                    <div class="project-actions"><button type="submit" class="project-primary">Odayı kaydet</button>
+                        <button type="button" class="project-secondary" onclick="cancelProjectArea()">Vazgeç</button>
+                        <button id="project-area-delete" type="button" hidden class="project-secondary" onclick="deleteProjectArea()">Odayı sil</button></div>
+                </form>
+                <p id="project-list-error" class="project-error" role="alert"></p>
+                <div id="project-floors"></div>
+            </section>
+            <section class="project-section" aria-labelledby="project-payment-title">
+                <h3 id="project-payment-title">Ödemeler</h3>
+                <form id="project-payment-form" onsubmit="saveProjectPayment(event)">
+                    <div class="project-fields">
+                        <label>Alınan tutar (₺)<input name="amount" type="number" inputmode="decimal" required min="0.01" max="1000000000" step="0.01"></label>
+                        <label>Ödeme tarihi<input name="date" type="date" required></label>
+                    </div>
+                    <p id="project-payment-error" class="project-error" role="alert"></p>
+                    <button type="submit" class="project-primary">Ödeme kaydet</button>
+                    <p id="project-payment-status" class="project-status" role="status"></p>
+                </form>
+                <ul id="project-payments"></ul>
+            </section>
+        </dialog>
         <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-[#252529] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl border border-[#D4AF37]/40 z-50 flex items-center space-x-2">
             <span class="w-2 h-2 rounded-full bg-[#D4AF37]"></span>
             <span id="toast-msg">İşlem başarılı!</span>
